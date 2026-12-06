@@ -132,18 +132,22 @@ export default function Chat() {
           }}
         >
           {/* 操作マニュアルを別タブで開く（サイドバーが開いている間のみ表示） */}
-          <IconButton
-            onClick={() => window.open('/manual/index.html', '_blank')}
-            size="small"
-            aria-label="操作マニュアルを開く"
-            sx={{
-              opacity: isSidebarOpen ? 1 : 0,
-              visibility: isSidebarOpen ? 'visible' : 'hidden',
-              transition: 'opacity 0.2s ease, visibility 0.2s ease',
-            }}
-          >
-            <HelpIcon />
-          </IconButton>
+          {isSidebarOpen && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <IconButton
+                onClick={() => window.open('/manual/index.html', '_blank')}
+                size="small"
+                aria-label="操作マニュアルを開く"
+                sx={{
+                  opacity: isSidebarOpen ? 1 : 0,
+                  visibility: isSidebarOpen ? 'visible' : 'hidden',
+                  transition: 'opacity 0.2s ease, visibility 0.2s ease',
+                }}
+              >
+                <HelpIcon />
+              </IconButton>
+            </Box>
+          )}
           <IconButton onClick={toggleSidebar} size="small">
             {isSidebarOpen ? <ChevronLeftIcon /> : <MenuIcon />}
           </IconButton>
