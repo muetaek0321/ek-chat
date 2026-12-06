@@ -6,6 +6,7 @@ import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import MenuIcon from '@mui/icons-material/Menu'
+import HelpIcon from '@mui/icons-material/Help'
 
 import SwitchPageButton from '@components/SwitchPageButton'
 import NewChatButton from './NewChatButton'
@@ -122,14 +123,27 @@ export default function Chat() {
           flexDirection: 'column',
         }}
       >
-        {/* サイドバー閉じる/開くボタン */}
+        {/* サイドバー閉じる/開くボタンとマニュアルボタン（マニュアルは左端表示） */}
         <Box
           sx={{
             display: 'flex',
-            justifyContent: isSidebarOpen ? 'flex-end' : 'center',
+            justifyContent: isSidebarOpen ? 'space-between' : 'center',
             p: 0.5,
           }}
         >
+          {/* 操作マニュアルを別タブで開く（サイドバーが開いている間のみ表示） */}
+          <IconButton
+            onClick={() => window.open('/manual/index.html', '_blank')}
+            size="small"
+            aria-label="操作マニュアルを開く"
+            sx={{
+              opacity: isSidebarOpen ? 1 : 0,
+              visibility: isSidebarOpen ? 'visible' : 'hidden',
+              transition: 'opacity 0.2s ease, visibility 0.2s ease',
+            }}
+          >
+            <HelpIcon />
+          </IconButton>
           <IconButton onClick={toggleSidebar} size="small">
             {isSidebarOpen ? <ChevronLeftIcon /> : <MenuIcon />}
           </IconButton>
