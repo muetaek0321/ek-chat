@@ -4,7 +4,7 @@ from langchain_community.tools import BraveSearch
 
 from modules.logger import get_logger
 
-SEARCH_RESULT = """検索結果 {0}:
+SEARCH_RESULT = """
 タイトル: {1}
 コンテンツ: {2}
 """
@@ -32,14 +32,13 @@ class WebSearcherFromBrave:
         parsed_results = json.loads(results)
 
         # タイトルとコンテンツのみを抽出し、文字列に変換
-        search_result_context = "\n".join(
+        search_result_context = "\n---------------\n".join(
             [
                 SEARCH_RESULT.format(
-                    no,
                     result.get("title", "タイトルなし"),
                     result.get("snippet", "コンテンツなし"),
                 )
-                for no, result in enumerate(parsed_results, start=1)
+                for result in parsed_results
             ]
         )
 
