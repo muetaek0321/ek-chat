@@ -170,7 +170,7 @@ class TestResponseGenerator:
             {"type": "text", "text": "Web検索結果"},
         ]
         mock_vectordb.get_context.assert_not_called()
-        mock_searcher.invoke.assert_called_once_with("最新のライブ情報")
+        mock_searcher.invoke.assert_called_once_with("最新のライブ情報", chat_history=[])
 
     def test_convert_input_messages_with_rag_and_web_search(self):
         """RAG・Web検索の両方が有効な場合は両方のコンテキストを付与する"""
@@ -204,7 +204,43 @@ class TestResponseGenerator:
             {"type": "text", "text": "Web検索結果"},
         ]
         mock_vectordb.get_context.assert_called_once()
-        mock_searcher.invoke.assert_called_once_with("質問")
+        mock_searcher.invoke.assert_called_once_with("質問", chat_history=[])
+
+    def test_convert_input_messages_with_web_search_and_chat_history(self):
+        """会話履歴がある状態で Web 検索が有効な場合、履歴を渡して検索が呼ばれる"""
+        mock_logger = MagicMock(spec=logging.Logger)
+        mock_searcher = MagicMock()
+        mock_searcher.invoke.return_value = "Web検索結果"
+
+        generator = DummyResponseGenerator(
+            mock_logger,
+            ChatModel.GEMINI,
+            True,
+            searcher=mock_searcher,
+        )
+
+        input_messages = [
+            {"role": Role.USER, "content": "過去の質問"},
+            {"role": Role.ASSISTANT, "content": "過去の回答"},
+        ]
+        messages = generator.convert_input_messages(
+            input_messages,
+            "それについて詳しく教えて",
+            ChatOptions(is_rag_enabled=False, is_web_search_enabled=True),
+        )
+
+        # 履歴の整形結果は convert_input_messages 内ではなく searcher 側で行われるため、
+        # ここでは searcher.invoke に履歴そのものが渡されることを確認する
+        mock_searcher.invoke.assert_called_once_with(
+            "それについて詳しく教えて", chat_history=input_messages
+        )
+        assert len(messages) == 3
+        assert messages[0].content == "過去の質問"
+        assert messages[1].content == "過去の回答"
+        assert messages[2].content == [
+            {"type": "text", "text": "それについて詳しく教えて"},
+            {"type": "text", "text": "Web検索結果"},
+        ]
 
     def test_convert_input_messages_web_search_enabled_without_searcher(self):
         """Web検索が有効でもsearcherがNoneの場合はエラーにならず入力文のみ保持する"""

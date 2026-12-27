@@ -152,7 +152,7 @@ class ResponseGenerator(ABC):
             # Web検索からのコンテキスト取得
             if options.is_web_search_enabled and self.searcher is not None:
                 self.logger.info("Web検索からコンテキストを取得します。")
-                search_context = self.searcher.invoke(user_input)
+                search_context = self.searcher.invoke(user_input, chat_history=input_messages)
                 content.append({"type": "text", "text": search_context})
 
             # コンテキストを付与してユーザの入力文を追加
