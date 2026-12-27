@@ -5,8 +5,8 @@ from langchain_community.tools import BraveSearch
 from modules.logger import get_logger
 
 SEARCH_RESULT = """
-タイトル: {1}
-コンテンツ: {2}
+タイトル: {0}
+コンテンツ: {1}
 """
 
 
