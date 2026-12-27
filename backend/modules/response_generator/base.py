@@ -131,7 +131,7 @@ class ResponseGenerator(ABC):
                 converted_messages.append(AIMessage(content=msg["content"]))
 
         # 各種機能の確認
-        if options.is_rag_enabled:
+        if options.is_rag_enabled or options.is_web_search_enabled:
             content = [
                 {
                     "type": "text",
@@ -144,11 +144,16 @@ class ResponseGenerator(ABC):
                 self.logger.info("ベクトルDBからコンテキストを取得します。")
                 # 楽曲IDの抽出
                 song_ids = self.extractor.extract_songs(user_input)
-                self.vectordb.get_context(user_input, ids=song_ids, k=num_ctx)
 
-                # 入力されたユーザに質問にはベクトルDBの検索結果を与えてRAGで回答させる
+                # 入力されたユーザの質問にベクトルDBの検索結果を与えてRAGで回答させる
                 context = self.vectordb.get_context(user_input, ids=song_ids, k=num_ctx)
                 content.append({"type": "text", "text": context})
+
+            # Web検索からのコンテキスト取得
+            if options.is_web_search_enabled and self.searcher is not None:
+                self.logger.info("Web検索からコンテキストを取得します。")
+                search_context = self.searcher.invoke(user_input)
+                content.append({"type": "text", "text": search_context})
 
             # コンテキストを付与してユーザの入力文を追加
             converted_messages.append(HumanMessage(content=content))
