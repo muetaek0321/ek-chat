@@ -58,8 +58,13 @@ pi --list-models Qwen4-35B-A3B-Compact
 
 `--print`（非対話モード）、`--model Qwen4-35B-A3B-Compact`、`--no-session` を指定して実行します。
 
+> **重要（Windows / 非対話実行時の注意）**: `pi.cmd` を標準入力（stdin）が開いたまま実行すると、入力待ちで応答が返らなくなります。**必ず stdin からプロンプトを渡す（または引数指定時は `$null |` で stdin を閉じる）** ようにしてください。あわせて PowerShell 5.1 では日本語の文字化けを防ぐため UTF-8（BOM なし）を設定します。
+
 ```powershell
 # Windows (PowerShell)
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
 $prompt = @"
 あなたは pi エージェントとして直接実装を担当します。
 再帰的に pi を呼び出さず、以下の実装計画に従って直接ファイル編集とテスト実行を行ってください。
@@ -90,7 +95,20 @@ $prompt = @"
 - 未実行の検証がある場合は、その理由を報告すること
 "@
 
-pi.cmd --model Qwen4-35B-A3B-Compact --no-session --print $prompt
+$prompt | pi.cmd --model Qwen4-35B-A3B-Compact --no-session --print
+```
+
+短いプロンプトを引数で渡す場合も、必ず `$null |` で stdin を閉じて実行します。
+
+```powershell
+$null | pi.cmd --model Qwen4-35B-A3B-Compact --no-session --print "プロンプト"
+```
+
+```bash
+# macOS / Linux
+pi --model Qwen4-35B-A3B-Compact --no-session --print <<'EOF'
+<上記と同じプロンプト本文>
+EOF
 ```
 
 ### 4. フォールバック（親エージェント自身で実装）
