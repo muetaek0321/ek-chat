@@ -30,9 +30,15 @@ export default function UserInput({
 }: UserInputProps) {
   const [inputText, setInputText] = useState<string>('')
   const { title: ragTitle, description: ragDescription, icon: RagIcon } = iconConstants.rag
+  const {
+    title: webSearchTitle,
+    description: webSearchDescription,
+    icon: WebSearchIcon,
+  } = iconConstants.webSearch
 
   // モード制御
   const [isRAGEnabled, setIsRAGEnabled] = useState<boolean>(true)
+  const [isWebSearchEnabled, setIsWebSearchEnabled] = useState<boolean>(false)
 
   // 返答生成中の表示
   const generating: ChatMessage = {
@@ -71,6 +77,7 @@ export default function UserInput({
       userMessage: userInput,
       options: {
         isRagEnabled: isRAGEnabled,
+        isWebSearchEnabled: isWebSearchEnabled,
       },
     }
     await postRequest<GeneratedChatMessage>('/chat/generate', submitData)
@@ -143,6 +150,28 @@ export default function UserInput({
             }}
           >
             <RagIcon sx={{ fontSize: '1.5rem' }} />
+          </Button>
+        </Tooltip>
+        <Tooltip
+          title={toolTipElement(webSearchTitle, webSearchDescription)}
+          placement="top"
+        >
+          <Button
+            size="small"
+            disabled={isRunning}
+            aria-label={webSearchTitle}
+            aria-pressed={isWebSearchEnabled}
+            color="inherit"
+            variant="contained"
+            onClick={() => setIsWebSearchEnabled((prev) => !prev)}
+            sx={{
+              p: 0.5,
+              minWidth: 'auto',
+              bgcolor: isWebSearchEnabled ? 'grey' : 'white',
+              color: isWebSearchEnabled ? 'white' : 'black',
+            }}
+          >
+            <WebSearchIcon sx={{ fontSize: '1.5rem' }} />
           </Button>
         </Tooltip>
       </Box>
