@@ -7,6 +7,7 @@ from schemas.chat import (
     ChatModel,
     ChatModelInfo,
     ChatModelParameter,
+    ChatOptions,
     GenerateChatResponse,
     Role,
     SelectedChatModel,
@@ -145,3 +146,15 @@ class TestSchema:
             assistant_message=ChatMessage(role=Role.ASSISTANT, content="Hi"),
         )
         assert generate_chat_response_none.new_chat_info is None
+
+    def test_chat_options(self):
+        """ChatOptionsモデルのテスト"""
+        default_options = ChatOptions(is_rag_enabled=True)
+        assert default_options.is_rag_enabled is True
+        assert default_options.is_web_search_enabled is False
+
+        camel_options = ChatOptions.model_validate(
+            {"isRagEnabled": False, "isWebSearchEnabled": True}
+        )
+        assert camel_options.is_rag_enabled is False
+        assert camel_options.is_web_search_enabled is True

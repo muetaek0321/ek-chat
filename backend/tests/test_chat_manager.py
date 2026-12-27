@@ -65,6 +65,10 @@ class TestChatManager:
         assert self.chat_manager.chat_history == []
         assert self.chat_manager.system_prompt is not None
         assert self.chat_manager.chat_model is not None
+        assert all(
+            model.searcher is self.chat_manager.searcher
+            for model in self.chat_manager.chat_models.values()
+        )
 
     def test_load_chat_list(self):
         """load_chat_listメソッドのテスト"""

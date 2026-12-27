@@ -10,6 +10,7 @@ from transformers import AutoModelForCausalLM, AutoProcessor
 from modules.extractor.songs_extractor import SongsExtractor
 from modules.logger import get_logger
 from modules.vectorstore.get_database_context import SearchVectorDB
+from modules.web_searcher.searcher import WebSearcherFromBrave
 from schemas.chat import (
     ChatMessage,
     ChatModel,
@@ -25,12 +26,18 @@ from .base import ResponseGenerator
 class Gemma4HuggingFaceResponseGenerator(ResponseGenerator):
     """Gemma4:E2Bを使用した返答生成クラス"""
 
-    def __init__(self, vectordb: SearchVectorDB | None, extractor: SongsExtractor | None) -> None:
+    def __init__(
+        self,
+        vectordb: SearchVectorDB | None,
+        extractor: SongsExtractor | None,
+        searcher: WebSearcherFromBrave | None = None,
+    ) -> None:
         """初期化
 
         Args:
             vectordb (SearchVectorDB): ベクトルDB
             extractor (SongsExtractor): 曲名抽出器
+            searcher (WebSearcherFromBrave | None): Web検索ツール
         """
         super().__init__(
             logger=get_logger(__name__),
@@ -38,6 +45,7 @@ class Gemma4HuggingFaceResponseGenerator(ResponseGenerator):
             is_use=torch.cuda.is_available(),
             vectordb=vectordb,
             extractor=extractor,
+            searcher=searcher,
         )
         self.data_dir = Path(os.getenv("DATA_DIR", "./develop"))
 

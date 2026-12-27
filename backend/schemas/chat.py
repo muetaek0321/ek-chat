@@ -135,6 +135,7 @@ class ChatOptions(EndpointModel):
     """チャットのオプション設定のBaseModel"""
 
     is_rag_enabled: bool = Field(..., description="RAGが有効かどうかのフラグ")
+    is_web_search_enabled: bool = Field(False, description="Web検索が有効かどうかのフラグ")
 
 
 class GenerateChatRequest(EndpointModel):

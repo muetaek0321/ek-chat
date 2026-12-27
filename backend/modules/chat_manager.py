@@ -15,6 +15,7 @@ from modules.response_generator.plamo_api import PlamoResponseGenerator
 from modules.response_generator.qwen import QwenResponseGenerator
 from modules.response_generator.sarashina_api import SarashinaResponseGenerator
 from modules.vectorstore.get_database_context import SearchVectorDB
+from modules.web_searcher.searcher import WebSearcherFromBrave
 from schemas.chat import (
     ChatHistory,
     ChatInfo,
@@ -51,16 +52,29 @@ class ChatManager:
         # 曲名抽出器の定義
         self.extractor = SongsExtractor()
 
+        # Web検索ツールの定義
+        self.searcher = WebSearcherFromBrave()
+
         # 使用可能なモデル一覧（GPUが使用可能かどうかで動的に変更）
         self.chat_models = {
-            ChatModel.GEMINI: GeminiResponseGenerator(self.vectordb, self.extractor),
-            ChatModel.OLLAMA_CLOUD: OllamaCloudResponseGenerator(self.vectordb, self.extractor),
-            ChatModel.SARASHINA: SarashinaResponseGenerator(self.vectordb, self.extractor),
-            ChatModel.PLAMO: PlamoResponseGenerator(self.vectordb, self.extractor),
-            ChatModel.GEMMA4_E2B: Gemma4HuggingFaceResponseGenerator(self.vectordb, self.extractor),
-            ChatModel.GEMMA4_12B: Gemma4LlmmaCppResponseGenerator(self.vectordb, self.extractor),
-            ChatModel.QWEN: QwenResponseGenerator(self.vectordb, self.extractor),
-            ChatModel.MUSE_GLIMMER: MuseGlimmerResponseGenerator(self.vectordb, self.extractor),
+            ChatModel.GEMINI: GeminiResponseGenerator(self.vectordb, self.extractor, self.searcher),
+            ChatModel.OLLAMA_CLOUD: OllamaCloudResponseGenerator(
+                self.vectordb, self.extractor, self.searcher
+            ),
+            ChatModel.SARASHINA: SarashinaResponseGenerator(
+                self.vectordb, self.extractor, self.searcher
+            ),
+            ChatModel.PLAMO: PlamoResponseGenerator(self.vectordb, self.extractor, self.searcher),
+            ChatModel.GEMMA4_E2B: Gemma4HuggingFaceResponseGenerator(
+                self.vectordb, self.extractor, self.searcher
+            ),
+            ChatModel.GEMMA4_12B: Gemma4LlmmaCppResponseGenerator(
+                self.vectordb, self.extractor, self.searcher
+            ),
+            ChatModel.QWEN: QwenResponseGenerator(self.vectordb, self.extractor, self.searcher),
+            ChatModel.MUSE_GLIMMER: MuseGlimmerResponseGenerator(
+                self.vectordb, self.extractor, self.searcher
+            ),
         }
 
         # 使用するモデルの初期化

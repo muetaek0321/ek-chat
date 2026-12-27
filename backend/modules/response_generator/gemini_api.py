@@ -6,6 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from modules.extractor.songs_extractor import SongsExtractor
 from modules.logger import get_logger
 from modules.vectorstore.get_database_context import SearchVectorDB
+from modules.web_searcher.searcher import WebSearcherFromBrave
 from schemas.chat import ChatMessage, ChatModel, ChatModelParameter, ChatOptions, ResponseMetadata
 
 from .base import ResponseGenerator
@@ -17,18 +18,24 @@ class GeminiResponseGenerator(ResponseGenerator):
     # 使用可能なモデルのリスト
     model_list = [
         "gemini-3.5-flash-lite",
+        "gemini-4-hydrogen",
         "gemini-3.8-flash",
-        "gemini-3.7-flash",
         "gemini-3.6-flash",
         "gemma-4-31b-it",
     ]
 
-    def __init__(self, vectordb: SearchVectorDB | None, extractor: SongsExtractor | None) -> None:
+    def __init__(
+        self,
+        vectordb: SearchVectorDB | None,
+        extractor: SongsExtractor | None,
+        searcher: WebSearcherFromBrave | None = None,
+    ) -> None:
         """初期化
 
         Args:
             vectordb (SearchVectorDB): ベクトルDB
             extractor (SongsExtractor): 曲名抽出器
+            searcher (WebSearcherFromBrave | None): Web検索ツール
         """
         super().__init__(
             logger=get_logger(__name__),
@@ -36,6 +43,7 @@ class GeminiResponseGenerator(ResponseGenerator):
             is_use=True,
             vectordb=vectordb,
             extractor=extractor,
+            searcher=searcher,
         )
         self.model_index = 0  # デフォルトのモデルインデックスを設定
         self.llm = None
